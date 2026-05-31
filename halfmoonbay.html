@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>What Should We Do? — Halfmoon Bay</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HMB Explorer">
+<meta name="theme-color" content="#0b3d5c">
+<style>
+:root {
+  /* Ocean */
+  --ocean-deep:  #0b3d5c;
+  --ocean:       #1a6b8a;
+  --ocean-mid:   #2a8faf;
+  --seafoam:     #c8e8f4;
+  --sky:         #e8f5fb;
+  /* Forest */
+  --forest:      #2d6b50;
+  --forest-light:#e2f0e9;
+  /* Sandy / warm */
+  --sand:        #c99a50;
+  --sand-light:  #fdf5e4;
+  --sunset:      #c96a30;
+  --sunset-light:#fdecd8;
+  /* Neutrals */
+  --bg:          #f7f1e8;
+  --card:        #ffffff;
+  --text:        #1a2820;
+  --muted:       #6b7c70;
+  --border:      #ddd5c8;
+  --shadow:      0 2px 8px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg:   0 8px 24px rgba(0,0,0,0.10);
+  /* Status */
+  --warn-bg:     #fff4e6;
+  --warn-border: #f0c090;
+  --warn-text:   #7a3d10;
+  --err-bg:      #fef0ee;
+  --err-text:    #8a2020;
+  --purple:      #5b3fa0;
+  --purple-light:#ede8f8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; padding-bottom: 70px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ──────────────────────────────── */
+.header {
+  background: linear-gradient(155deg, #071e2e 0%, #0b3d5c 45%, #1a6b8a 80%, #2a8faf 100%);
+  color: white; padding: 24px 18px 0;
+  position: relative; overflow: hidden;
+}
+.header::before {
+  content: ''; position: absolute;
+  top: -100px; right: -70px;
+  width: 340px; height: 340px;
+  background: rgba(255,255,255,0.04); border-radius: 50%; pointer-events: none;
+}
+.header::after {
+  content: ''; position: absolute;
+  bottom: 30px; left: -50px;
+  width: 220px; height: 220px;
+  background: rgba(255,255,255,0.03); border-radius: 50%; pointer-events: none;
+}
+.hdr-content { position: relative; z-index: 1; padding-bottom: 24px; }
+.hdr-greeting { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; opacity: 0.65; margin-bottom: 6px; }
+.hdr-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; line-height: 1.2; }
+.hdr-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hdr-chip {
+  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+.hdr-sub { font-size: 12px; opacity: 0.6; }
+.hdr-wave { display: block; width: 100%; position: relative; z-index: 1; margin-bottom: -2px; }
+
+/* ── Selectors ───────────────────────────── */
+.selectors {
+  background: white; border-bottom: 1px solid var(--border);
+  padding: 12px 0 0;
+  position: sticky; top: 0; z-index: 10;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  transition: box-shadow 0.2s ease;
+}
+.selectors.minimized {
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.selector-filters {
+  padding: 12px 0 4px;
+  max-height: 500px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+.selectors.minimized .selector-filters {
+  max-height: 0;
+  padding: 0;
+  display: none;
+}
+.selector-footer {
+  padding: 8px 16px 12px;
+  display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--border);
+  transition: padding 0.2s ease;
+}
+.selectors.minimized .selector-footer {
+  padding: 6px 16px;
+  border-top: none;
+}
+.filter-count {
+  font-size: 12px; color: var(--muted); font-weight: 500;
+}
+.selectors.minimized .filter-count {
+  display: none;
+}
+.expand-filters-btn {
+  background: none; border: none; color: var(--ocean); font-size: 12px;
+  font-weight: 600; cursor: pointer; padding: 6px 0;
+  -webkit-tap-highlight-color: transparent;
+  display: none;
+  transition: color 0.15s;
+}
+.expand-filters-btn:hover { color: var(--ocean-mid); }
+.selectors.minimized .expand-filters-btn {
+  display: block;
+}
+.search-btn {
+  background: var(--ocean); color: white; border: none;
+  border-radius: 20px; padding: 8px 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, transform 0.1s;
+  box-shadow: 0 2px 8px rgba(26,107,138,0.25);
+}
+.search-btn:active { transform: scale(0.95); }
+.search-btn:hover { background: var(--ocean-mid); }
+.search-btn:disabled {
+  background: var(--border); color: var(--muted); cursor: not-allowed;
+  box-shadow: none;
+}
+.selectors.minimized .search-btn {
+  padding: 6px 14px; font-size: 12px;
+}
+.sel-row { padding: 0 16px 10px; transition: padding 0.2s ease; }
+.selectors.compact .sel-row {
+  padding: 0 16px 6px;
+}
+.sel-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  transition: font-size 0.2s, margin-bottom 0.2s;
+}
+.selectors.compact .sel-label {
+  font-size: 9px; margin-bottom: 4px;
+}
+.pills {
+  display: flex; gap: 6px; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
+}
+.pills::-webkit-scrollbar { display: none; }
+.pill {
+  flex-shrink: 0; border: 1.5px solid var(--border); background: white;
+  border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s, font-size 0.2s, padding 0.2s;
+  line-height: 1.4;
+}
+.pill:active { transform: scale(0.93); }
+.pill.on {
+  background: var(--ocean); border-color: var(--ocean); color: white;
+  box-shadow: 0 2px 10px rgba(26,107,138,0.35);
+}
+.selectors.compact .pill {
+  font-size: 12px; padding: 4px 11px;
+}
+.tide-hint { font-size: 11px; color: var(--muted); padding: 0 16px 9px; }
+.tide-hint a { color: var(--ocean-mid); text-decoration: none; font-weight: 500; }
+
+/* ── Category tabs ───────────────────────── */
+.cat-tabs {
+  background: white; border-bottom: 1px solid var(--border);
+  display: flex; padding: 0 10px;
+}
+.cat-tab {
+  padding: 11px 14px; font-size: 14px; font-weight: 600;
+  color: var(--muted); border-bottom: 2.5px solid transparent;
+  cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+}
+.cat-tab.on { color: var(--ocean); border-bottom-color: var(--ocean); }
+
+/* Vibe-based visibility */
+.sel-row.adventure-only { display: none; }
+.sel-row.hungry-only { display: none; }
+body.vibe-adventure .sel-row.adventure-only { display: block; }
+body.vibe-adventure .sel-row.hungry-only { display: none; }
+body.vibe-hungry .sel-row.hungry-only { display: block; }
+body.vibe-hungry .sel-row.adventure-only { display: none; }
+body.vibe-both .sel-row.adventure-only { display: block; }
+body.vibe-both .sel-row.hungry-only { display: block; }
+
+.cat-tab.adventure-only { display: none; }
+.cat-tab.hungry-only { display: none; }
+body.vibe-adventure .cat-tab.adventure-only { display: block; }
+body.vibe-adventure .cat-tab.hungry-only { display: none; }
+body.vibe-hungry .cat-tab.hungry-only { display: block; }
+body.vibe-hungry .cat-tab.adventure-only { display: none; }
+body.vibe-both .cat-tab.adventure-only { display: block; }
+body.vibe-both .cat-tab.hungry-only { display: block; }
+
+/* ── Results ─────────────────────────────── */
+.results { padding: 14px 16px 4px; }
+.results-hint {
+  font-size: 13px; color: var(--muted); margin-bottom: 14px;
+  font-weight: 500; text-align: center; padding: 4px 0;
+}
+.sec-hdr {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--muted); margin: 18px 0 9px 2px;
+  display: flex; align-items: center; gap: 6px;
+}
+.sec-hdr::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ── Card ────────────────────────────────── */
+.card {
+  background: var(--card); border-radius: 16px; padding: 0;
+  margin-bottom: 10px; box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden; transition: opacity 0.2s;
+}
+.card.out  { border-top: 3px solid var(--forest); }
+.card.food { border-top: 3px solid var(--sunset); }
+.card.dim      { opacity: 0.42; }
+.card.very-dim { opacity: 0.20; }
+.card.unavail  { opacity: 0.28; }
+
+.card-score-bar { height: 3px; background: var(--border); position: relative; }
+.card-score-fill {
+  height: 100%; border-radius: 0;
+  background: linear-gradient(90deg, #1a6b8a, #4ab8d8, #e8a84a);
+  transition: width 0.3s ease;
+}
+
+.card-body { padding: 14px 15px 14px; }
+
+.card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+
+.card-icon-wrap {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.card-icon-wrap.out  { background: var(--forest-light); }
+.card-icon-wrap.food { background: var(--sunset-light); }
+
+.card-info { flex: 1; min-width: 0; }
+.card-name { font-size: 15px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge {
+  font-size: 10px; font-weight: 600; padding: 2px 8px;
+  border-radius: 20px; white-space: nowrap;
+}
+.b-loc    { background: var(--seafoam); color: var(--ocean-deep); }
+.b-dist   { background: #f0ece6; color: var(--muted); }
+.b-out    { background: var(--forest-light); color: var(--forest); }
+.b-food   { background: var(--sunset-light); color: var(--sunset); }
+.b-price  { background: #f4efe9; color: var(--text); border: 1px solid var(--border); font-weight: 700; }
+.b-money  { background: #d4eddc; color: #1a5c30; }
+.b-blues  { background: var(--purple-light); color: var(--purple); }
+.b-closed { background: var(--err-bg); color: var(--err-text); }
+.b-sat    { background: #fef8df; color: #7a5c10; }
+.b-tide   { background: var(--seafoam); color: var(--ocean-deep); }
+.b-arrival { background: #f0f4ff; color: #2d4a8c; font-weight: 600; }
+
+.card-contact {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.contact-link {
+  font-size: 12px; padding: 6px 10px; border-radius: 8px;
+  background: var(--sky); color: var(--ocean); text-decoration: none;
+  font-weight: 500; display: inline-flex; align-items: center; gap: 4px;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.contact-link:hover { background: var(--seafoam); }
+.contact-link:active { transform: scale(0.95); display: inline-flex; }
+
+.nearby-dining {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+}
+.nearby-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+}
+.dining-item {
+  font-size: 12px; color: var(--text); padding: 6px; margin-bottom: 4px;
+  background: var(--sky); border-radius: 8px; display: flex; gap: 6px;
+  align-items: flex-start;
+}
+.dining-item:last-child { margin-bottom: 0; }
+.dining-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.dining-info { flex: 1; min-width: 0; }
+.dining-name { font-weight: 600; color: var(--ocean-deep); }
+.dining-note { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.card-meta {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  font-size: 12px; color: var(--muted); margin-bottom: 8px;
+}
+
+.card-reason {
+  background: linear-gradient(135deg, #eaf4f8, #d8edf5);
+  border-left: 3px solid var(--ocean-mid);
+  border-radius: 0 8px 8px 0; padding: 7px 11px;
+  font-size: 12.5px; color: var(--ocean-deep);
+  font-style: italic; font-weight: 500; margin-bottom: 8px;
+  line-height: 1.4;
+}
+.card-reason.warn-reason {
+  background: var(--warn-bg); border-left-color: var(--sand);
+  color: var(--warn-text);
+}
+
+.card-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 6px; }
+
+.card-warn {
+  background: var(--warn-bg); border: 1px solid var(--warn-border);
+  border-radius: 8px; padding: 7px 10px;
+  font-size: 11.5px; color: var(--warn-text); font-weight: 500;
+  line-height: 1.4; display: flex; gap: 6px;
+}
+
+.card-tide-note {
+  background: #f0f9ff; border: 1px solid var(--seafoam);
+  border-radius: 8px; padding: 7px 10px;
+  font-size: 12px; color: var(--ocean-deep); font-weight: 500;
+  line-height: 1.4; margin-bottom: 8px;
+}
+
+/* ── Powell River accordion ──────────────── */
+.pr-wrap { margin: 4px 16px 20px; }
+.pr-toggle {
+  background: white; border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s;
+}
+.pr-toggle:active { background: #faf7f3; }
+.pr-chevron { font-size: 11px; transition: transform 0.2s; color: var(--muted); }
+.pr-toggle.open { border-color: var(--ocean); color: var(--ocean); }
+.pr-toggle.open .pr-chevron { transform: rotate(180deg); }
+.pr-body { display: none; margin-top: 8px; }
+.pr-body.open { display: block; }
+.pr-note {
+  font-size: 12px; color: var(--muted); margin-bottom: 10px;
+  background: var(--sky); border-radius: 10px; padding: 10px 14px; line-height: 1.5;
+}
+
+/* ── Empty / welcome state ───────────────── */
+.welcome {
+  text-align: center; padding: 32px 24px;
+  background: white; border-radius: 16px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  margin-bottom: 10px;
+}
+.welcome-icon { font-size: 44px; margin-bottom: 12px; line-height: 1; }
+.welcome-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.welcome-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ── Vibe picker modal ───────────────────── */
+.vibe-modal {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+}
+.vibe-modal.hidden { display: none; }
+.vibe-card {
+  background: white; border-radius: 20px; padding: 32px 24px;
+  max-width: 420px; width: 100%; box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.vibe-icon { font-size: 48px; margin-bottom: 16px; }
+.vibe-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+.vibe-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+.vibe-buttons { display: flex; flex-direction: column; gap: 12px; }
+.vibe-btn {
+  background: white; border: 2px solid var(--border); border-radius: 16px;
+  padding: 16px 20px; font-size: 14px; font-weight: 600; color: var(--text);
+  cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.vibe-btn:active { transform: scale(0.95); }
+.vibe-btn:hover { border-color: var(--ocean); background: var(--sky); }
+.vibe-btn.active {
+  background: var(--ocean); border-color: var(--ocean); color: white;
+  box-shadow: 0 4px 16px rgba(26,107,138,0.3);
+}
+
+/* ── Footer ──────────────────────────────── */
+.footer {
+  text-align: center; font-size: 11px; color: var(--muted);
+  padding: 18px 20px; border-top: 1px solid var(--border);
+  background: white; line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="vibe-modal" id="vibe-modal">
+  <div class="vibe-card">
+    <div class="vibe-icon">🌿</div>
+    <div class="vibe-title">What's the vibe today?</div>
+    <div class="vibe-sub">Help us focus the search on what matters most</div>
+    <div class="vibe-buttons">
+      <button class="vibe-btn" onclick="setVibe('adventure')">
+        <span>🏃</span> Adventurous
+      </button>
+      <button class="vibe-btn" onclick="setVibe('hungry')">
+        <span>🍽</span> Hungry
+      </button>
+      <button class="vibe-btn" onclick="setVibe('both')">
+        <span>🎯</span> Both!
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="header">
+  <div class="hdr-content">
+    <div class="hdr-greeting" id="hdr-greeting">Good morning</div>
+    <div class="hdr-title">🏖 What should we do today?</div>
+    <div class="hdr-row">
+      <span class="hdr-chip">📍 Halfmoon Bay, BC</span>
+      <span class="hdr-sub">Sunshine Coast</span>
+    </div>
+  </div>
+  <svg class="hdr-wave" viewBox="0 0 1440 48" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,24 C180,48 360,8 540,24 C720,40 900,4 1080,20 C1260,36 1350,18 1440,24 L1440,48 L0,48 Z" fill="#f7f1e8"/>
+  </svg>
+</div>
+
+<div class="selectors" id="selectors">
+  <div class="selector-filters">
+    <div class="sel-row">
+      <div class="sel-label">☁️ Weather right now</div>
+      <div class="pills">
+        <button class="pill" data-g="weather" data-v="sunny"    onclick="pick('weather','sunny')">☀️ Sunny</button>
+        <button class="pill" data-g="weather" data-v="partly"   onclick="pick('weather','partly')">⛅ Partly Cloudy</button>
+        <button class="pill" data-g="weather" data-v="overcast" onclick="pick('weather','overcast')">🌥 Overcast</button>
+        <button class="pill" data-g="weather" data-v="rainy"    onclick="pick('weather','rainy')">🌧 Rainy</button>
+        <button class="pill" data-g="weather" data-v="windy"    onclick="pick('weather','windy')">💨 Windy</button>
+      </div>
+    </div>
+    <div class="sel-row adventure-only">
+      <div class="sel-label">⚡ Energy level</div>
+      <div class="pills">
+        <button class="pill" data-g="energy" data-v="active"   onclick="pick('energy','active')">🏃 Active &amp; Adventurous</button>
+        <button class="pill" data-g="energy" data-v="moderate" onclick="pick('energy','moderate')">🚶 Moderate</button>
+        <button class="pill" data-g="energy" data-v="relaxed"  onclick="pick('energy','relaxed')">🛋 Relaxed &amp; Chill</button>
+      </div>
+    </div>
+    <div class="sel-row">
+      <div class="sel-label">👥 Who's going</div>
+      <div class="pills">
+        <button class="pill" data-g="group" data-v="family"  onclick="pick('group','family')">👨‍👩‍👧 Family with Kids</button>
+        <button class="pill" data-g="group" data-v="adults"  onclick="pick('group','adults')">👥 Group of Adults</button>
+        <button class="pill" data-g="group" data-v="solo"    onclick="pick('group','solo')">👤 Solo / Couple</button>
+      </div>
+    </div>
+    <div class="sel-row">
+      <div class="sel-label">🕐 Time of day</div>
+      <div class="pills">
+        <button class="pill" data-g="time" data-v="morning"   onclick="pick('time','morning')">🌅 Morning</button>
+        <button class="pill" data-g="time" data-v="midday"    onclick="pick('time','midday')">☀️ Midday</button>
+        <button class="pill" data-g="time" data-v="afternoon" onclick="pick('time','afternoon')">🌤 Afternoon</button>
+        <button class="pill" data-g="time" data-v="evening"   onclick="pick('time','evening')">🌇 Evening</button>
+      </div>
+    </div>
+    <div class="sel-row adventure-only">
+      <div class="sel-label">🌊 Tide — optional, matters for a few spots</div>
+      <div class="pills">
+        <button class="pill" data-g="tide" data-v="high" onclick="pick('tide','high')">🌊 High</button>
+        <button class="pill" data-g="tide" data-v="mid"  onclick="pick('tide','mid')">〰️ Mid</button>
+        <button class="pill" data-g="tide" data-v="low"  onclick="pick('tide','low')">🪨 Low</button>
+      </div>
+    </div>
+    <div class="tide-hint adventure-only">Tide predictions account for your travel time to each location</div>
+  </div>
+  <div class="selector-footer">
+    <div style="display: flex; gap: 8px; align-items: center; flex: 1;">
+      <div class="filter-count" id="filter-count"></div>
+      <button class="expand-filters-btn" onclick="toggleFilters()">📋 Edit Filters</button>
+    </div>
+    <button class="search-btn" id="search-btn" onclick="executeSearch()">Show Results</button>
+  </div>
+</div>
+
+<div class="cat-tabs">
+  <div class="cat-tab on" id="tab-all"     onclick="setTab('all')">All</div>
+  <div class="cat-tab adventure-only"    id="tab-outdoor" onclick="setTab('outdoor')">🌿 Outdoors</div>
+  <div class="cat-tab hungry-only"    id="tab-food"    onclick="setTab('food')">🍺 Food &amp; Drink</div>
+</div>
+
+<div class="results" id="results"></div>
+
+<div class="pr-wrap">
+  <div class="pr-toggle" id="pr-toggle" onclick="togglePR()">
+    <span>🚢 Powell River — Multi-Day Extension</span>
+    <span class="pr-chevron">▼</span>
+  </div>
+  <div class="pr-body" id="pr-body"></div>
+</div>
+
+<div class="footer">
+  Data from Sunshine Coast Tourism, BC Parks &amp; BC Ale Trail · 2026<br>
+  Always confirm hours directly with venues before visiting
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────
+const S = { weather: null, energy: null, group: null, time: null, tide: null };
+let activeTab = 'all';
+let tideData = null;
+let filterMinimized = false;
+let vibe = null;
+
+const NOW   = new Date();
+const DOW   = NOW.getDay();
+const HOUR  = NOW.getHours();
+const isSat = DOW === 6;
+const isBlues = NOW.getFullYear() === 2026 && NOW.getMonth() === 5 &&
+                (NOW.getDate() === 5 || NOW.getDate() === 6);
+
+// Time-of-day greeting
+const greetEl = document.getElementById('hdr-greeting');
+if (HOUR < 12) greetEl.textContent = 'Good morning ☀️';
+else if (HOUR < 17) greetEl.textContent = 'Good afternoon 🌤';
+else greetEl.textContent = 'Good evening 🌇';
+
+function dayOK(arr) { return !arr || arr.includes(DOW); }
+
+// ── Tide Data & Prediction ─────────────────────────────
+// Placeholder tide data structure. In production, this would fetch from CHS API
+let mockTideHistory = [
+  { time: 0, level: 3.2, trend: 'rising' },
+  { time: 60, level: 3.5, trend: 'rising' },
+  { time: 120, level: 3.7, trend: 'rising' },
+  { time: 180, level: 3.8, trend: 'peak' },
+  { time: 240, level: 3.6, trend: 'falling' },
+  { time: 300, level: 3.2, trend: 'falling' },
+];
+
+function getTideLevel() {
+  // Current tide level at this moment
+  const minsSinceMidnight = NOW.getHours() * 60 + NOW.getMinutes();
+  return 3.4; // Placeholder
+}
+
+function predictTideAtTime(minutesFromNow) {
+  // Linear interpolation of tide level at arrival time
+  const targetTime = minutesFromNow;
+
+  // Find the two data points bracketing our target time
+  for (let i = 0; i < mockTideHistory.length - 1; i++) {
+    const curr = mockTideHistory[i];
+    const next = mockTideHistory[i + 1];
+
+    if (targetTime >= curr.time && targetTime <= next.time) {
+      // Linear interpolation
+      const ratio = (targetTime - curr.time) / (next.time - curr.time);
+      const predictedLevel = curr.level + (next.level - curr.level) * ratio;
+      return predictedLevel;
+    }
+  }
+
+  // Default to current if out of range
+  return getTideLevel();
+}
+
+function tideClassification(level) {
+  // Classify tide level as 'high', 'mid', or 'low'
+  if (level >= 3.5) return 'high';
+  if (level <= 2.8) return 'low';
+  return 'mid';
+}
+
+// ── Entry database ─────────────────────────────────────
+const ENTRIES = [
+// ── OUTDOORS ──────────────────────────────────────────
+{id:1, cat:'outdoor', icon:'🌊', name:'Smuggler Cove Marine Park',
+ loc:'Halfmoon Bay', dist:15, dur:'3–4 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast','windy'], energy:'active', fam:'adults',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'4 km hike from Brooks Rd. Boardwalk through wetlands, then a spectacular rocky cove.',
+ warn:'No facilities on site. Not wheelchair accessible.'},
+
+{id:2, cat:'outdoor', icon:'🦅', name:'Sargeant Bay Provincial Park',
+ loc:'Halfmoon Bay', dist:10, dur:'1–2 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast'], energy:'moderate', fam:'family',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'~1 km trail + 300m beach trail to fish ladder. Great wildlife viewing.',
+ warn:'Cold ocean water. No lifeguard. Cobble beach — not a sandy swim spot.'},
+
+{id:3, cat:'outdoor', icon:'🏖', name:'Coopers Green Park',
+ loc:'Halfmoon Bay', dist:5, dur:'1–3 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'Easiest local park. Good kayak launch point. Relaxed, picnic-friendly.'},
+
+{id:4, cat:'outdoor', icon:'🏊', name:'Trout Lake',
+ loc:'Halfmoon Bay', dist:10, dur:'1–2 h', cost:'Free', pl:0,
+ weather:['sunny','partly'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon'], tide:null, indoor:false,
+ note:'Freshwater swimming — much warmer than the ocean. Perfect on a hot sunny day.'},
+
+{id:5, cat:'outdoor', icon:'🌲', name:'Welcome Woods Trail',
+ loc:'Halfmoon Bay', dist:10, dur:'~2 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast','windy'], energy:'active', fam:'adults',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'Forest hike near Halfmoon Bay. Good workout with coastal old-growth character.'},
+
+{id:6, cat:'outdoor', icon:'🌳', name:'Big Tree Recreation Area',
+ loc:'Halfmoon Bay', dist:10, dur:'~1 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'moderate', fam:'family',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'Easy nature walk through old-growth forest. Works for all ages and fitness levels.'},
+
+{id:7, cat:'outdoor', icon:'💧', name:'Homesite Creek',
+ loc:'Halfmoon Bay', dist:10, dur:'~1 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'moderate', fam:'family',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'Creek walk through the forest. Kids love exploring the water and rocks.'},
+
+{id:8, cat:'outdoor', icon:'🌀', name:'Skookumchuck Narrows',
+ loc:'Egmont', dist:65, dur:'~4 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'active', fam:'adults',
+ tod:['morning','midday','afternoon'], tide:'tide-change', indoor:false,
+ note:'4 km each way (~1 hr each way), fairly flat trail. Dramatic tidal rapids at Roland Point.',
+ warn:'Check tides.gc.ca — best at high or low slack. Only very experienced paddlers should attempt the rapids.'},
+
+{id:9, cat:'outdoor', icon:'🪨', name:'Francis Point',
+ loc:'Pender Harbour', dist:40, dur:'2–3 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast'], energy:'moderate', fam:'adults',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'Spectacular coastal walk. A favourite for photography and birding.',
+ warn:'Smooth coastal rock is very slippery when wet.'},
+
+{id:10, cat:'outdoor', icon:'🛶', name:'Pender Harbour Paddling',
+ loc:'Pender Harbour', dist:40, dur:'2–4 h', cost:'Varies', pl:2,
+ weather:['sunny','partly'], energy:'active', fam:'adults',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'Calm lakes and sheltered marine paddling. Local operators offer kayak and SUP rentals.',
+ warn:'Not suitable in windy or choppy conditions.'},
+
+{id:11, cat:'outdoor', icon:'🌅', name:'Sechelt Seawall + Davis Bay',
+ loc:'Sechelt', dist:20, dur:'1–2 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['afternoon','evening'], tide:null, indoor:false,
+ note:'Easy coastal walk for all ages. The Davis Bay stretch at sunset is beautiful.'},
+
+{id:12, cat:'outdoor', icon:'🏖', name:'Porpoise Bay Park',
+ loc:'Sechelt', dist:25, dur:'2–3 h', cost:'Free', pl:0,
+ weather:['sunny','partly'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon'], tide:null, indoor:false,
+ note:'Sandy beach, grassy areas, estuary wildlife. BC Parks top family beach on the south coast.',
+ warn:'No lifeguard on duty.'},
+
+{id:13, cat:'outdoor', icon:'🎨', name:'Roberts Creek Beach + Mandala',
+ loc:'Roberts Creek', dist:35, dur:'2–3 h', cost:'Free', pl:0,
+ weather:['sunny','partly','overcast'], energy:'relaxed', fam:'family',
+ tod:['morning','midday','afternoon'], tide:'low-best', indoor:false,
+ note:'Community mandala artwork at the pier. Beach and cafés nearby. Best at lower tide.'},
+
+{id:14, cat:'outdoor', icon:'🌿', name:'Cliff Gilker Park',
+ loc:'Roberts Creek', dist:35, dur:'1–2 h', cost:'Free', pl:0,
+ weather:['overcast','rainy','windy'], energy:'moderate', fam:'adults',
+ tod:['morning','midday','afternoon'], tide:null, indoor:false,
+ note:'Rainforest and waterfall walk through the forest. The waterfall runs highest after rain.'},
+
+{id:15, cat:'outdoor', icon:'⚓', name:'Gibsons Harbour + Public Market',
+ loc:'Gibsons', dist:45, dur:'2–3 h', cost:'Low', pl:1,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday','afternoon'], tide:null, indoor:true,
+ note:'Lower Gibsons harbour walk, seawall, Public Market + Tidepools Aquarium. Tue–Sun 10am–5pm.',
+ warn:'Market and aquarium closed Mondays.'},
+
+{id:16, cat:'outdoor', icon:'🎭', name:'Sechelt Arts + Cowrie Street',
+ loc:'Sechelt', dist:20, dur:'~2 h', cost:'Low', pl:1,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday','afternoon'], tide:null, indoor:true,
+ note:'Galleries, boutiques, local arts. Starting point for the Purple Banner self-guided studio trail.'},
+
+{id:17, cat:'outdoor', icon:'🛒', name:'Halfmoon Bay General Store',
+ loc:'Halfmoon Bay', dist:2, dur:'30 min', cost:'Low', pl:1,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday','afternoon','evening'], tide:null, indoor:true,
+ note:'Best local craft beer selection on the coast. Essential stop for self-caterers.'},
+
+{id:18, cat:'outdoor', icon:'🥬', name:"Sechelt Farmers' Market",
+ loc:'Sechelt', dist:20, dur:'1–2 h', cost:'$', pl:1,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday'], tide:null, indoor:false, satOnly:true,
+ note:'70+ vendors: produce, fresh seafood, craft spirits, baked goods, artisan crafts.',
+ warn:'Saturdays only, 9am–2pm, April through September.'},
+
+// ── FOOD & DRINK ─────────────────────────────────────
+{id:19, cat:'food', icon:'🍝', name:'La Bettolina',
+ loc:'Secret Cove', dist:5, dur:null, cost:'$$$$', pl:4,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'adults',
+ tod:['evening'], tide:null, indoor:true,
+ phone:'604-885-4444', website:'https://www.labettolina.ca',
+ note:'Award-winning Italian on a floating deck at Secret Cove Marina. 6-course tasting menu ~CA$120/pp.',
+ warn:'Thu–Mon, dinner only. Reserve ~60 days ahead.'},
+
+{id:20, cat:'food', icon:'🌊', name:'Rockwater TuBird Restaurant',
+ loc:'Secret Cove', dist:10, dur:null, cost:'$$$', pl:3,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday','afternoon','evening'], tide:null, indoor:true,
+ phone:'877-296-4593', website:'https://www.rockwater.ca',
+ note:'Mediterranean menu with sweeping ocean views. Breakfast, lunch and dinner daily.',
+ warn:'Dinner reservations recommended.'},
+
+{id:21, cat:'food', icon:'🍎', name:'Brickers Cider + The Shed Kitchen',
+ loc:'Sechelt', dist:15, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon'], tide:null, indoor:false,
+ note:'Heritage apple orchard, fire pit, seasonal ciders. The Shed kitchen open on-site. Kids and dogs welcome.',
+ warn:'Seasonal hours — confirm before going. 6642 Norwest Bay Rd · 778-458-2443'},
+
+{id:22, cat:'food', icon:'🍺', name:'Batch 44 Brewery & Kitchen',
+ loc:'Sechelt', dist:20, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true,
+ phone:'604-740-3805', website:'https://www.batch44.ca',
+ note:'Full kitchen, dog-friendly patio. Happy hour Tue–Sun 2–5pm. Regular event nights.',
+ warn:'Tue 12–8, Wed–Sat 12–9:30, Sun 12–9. 5559 Wharf Ave'},
+
+{id:23, cat:'food', icon:'🛶', name:'The Wobbly Canoe',
+ loc:'Davis Bay / Sechelt', dist:20, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true, priceTag:true,
+ phone:'604-885-4444', website:'https://www.thewobbycanoe.com',
+ note:'Fish & chips CA$21–31 · burger CA$25 · poke CA$26–32 · curry CA$33 · kids CA$12. Waterfront views.',
+ warn:'Daily 12–8pm. Happy hour Mon–Fri 3–5pm. 4774 Sunshine Coast Hwy'},
+
+{id:24, cat:'food', icon:'🍻', name:'Lighthouse Pub',
+ loc:'Sechelt', dist:20, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true,
+ note:'Sechelt Inlet views. Seasonal gastropub-style menu. A long-standing local favourite.',
+ warn:'5764 Wharf Ave, Sechelt'},
+
+{id:25, cat:'food', icon:'☕', name:'Basted Baker',
+ loc:'Sechelt', dist:20, dur:null, cost:'$', pl:1,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday'], tide:null, indoor:true,
+ note:'Award-winning pastries and craft coffee. A must for morning stops in Sechelt.',
+ warn:'5685 Cowrie St, Sechelt'},
+
+{id:26, cat:'food', icon:'🥾', name:'The Gumboot Restaurant',
+ loc:'Roberts Creek', dist:35, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon'], tide:null, indoor:true,
+ phone:'604-885-4216', website:'https://www.thegumboot.ca',
+ note:'Local, healthy meals. Pizza, vegan options. Large picnic area and full bar.',
+ warn:'Noon–7pm. 1041 Roberts Creek Rd'},
+
+{id:27, cat:'food', icon:'🥃', name:'Bruinwood Estate Distillery',
+ loc:'Roberts Creek', dist:35, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'adults',
+ tod:['midday','afternoon'], tide:null, indoor:true,
+ note:'Gin, liqueur, vodka. Classic, seasonal and limited-release spirits. Tasting room.'},
+
+{id:28, cat:'food', icon:'🍺', name:'Tapworks Brewing',
+ loc:'Gibsons', dist:45, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true,
+ note:'Rooftop patio, Burger Shack, baos and flatbreads. Strong house beer lineup.',
+ warn:'537 Cruice Lane, Gibsons'},
+
+{id:29, cat:'food', icon:'🌾', name:'Persephone Brewing',
+ loc:'Gibsons', dist:45, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true,
+ phone:'778-462-3007', website:'https://www.persephonebrewing.com',
+ note:'11-acre working farm brewery. Beer, cider, seltzer, water kefir. Pizza kitchen daily 12–7:30pm.',
+ warn:'Thu–Sat 10am–9pm, Sun–Wed 10am–8pm. 1053 Stewart Rd'},
+
+{id:30, cat:'food', icon:'🎵', name:'The 101 Brewhouse + Distillery',
+ loc:'Gibsons', dist:45, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true,
+ note:'Beer + gin and vodka distilled on-site. Live music, tacos, burgers, smoked meats.',
+ warn:'Closed Mondays. 1009 Gibsons Way'},
+
+{id:31, cat:'food', icon:'🍏', name:'Banditry Cider',
+ loc:'Gibsons', dist:45, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon'], tide:null, indoor:false,
+ note:'Semi-dry apple cider, tasting flights, charcuterie boards, growler fills. Beautiful orchard setting.',
+ warn:'538 Pratt Rd, Gibsons. Kids and dogs welcome.'},
+
+{id:32, cat:'food', icon:'🍐', name:'Sunday Cider + Sea Monkey Coffee',
+ loc:'Gibsons', dist:45, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon'], tide:null, indoor:false,
+ note:'BC apple ciders, fire pit, food trucks. Sea Monkey Coffee and plant-based food on-site.',
+ warn:'1632 Sunshine Coast Hwy. Kids and dogs welcome.'},
+
+{id:33, cat:'food', icon:'🦪', name:"Smitty's Oyster House",
+ loc:'Lower Gibsons', dist:45, dur:null, cost:'$$$', pl:3,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true, days:[4,5,6,0],
+ note:'Legendary local oysters, mussels, scallops and salmon on Gibsons wharf. As seen on TV.',
+ warn:'Thu–Sun only. 643 School Rd Wharf, Lower Gibsons.'},
+
+{id:34, cat:'food', icon:'🍳', name:"Emelle's Market Bistro",
+ loc:'Gibsons', dist:45, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['morning','midday','afternoon'], tide:null, indoor:true, days:[2,3,4,5,6,0],
+ note:'Award-winning brunch. Eggs benny, big salads, rotating fresh sheet.',
+ warn:'Tue–Sun only. 473 Gower Point Rd, Gibsons Public Market.'},
+
+{id:35, cat:'food', icon:'🥃', name:'One Foot Crow Craft Distillery',
+ loc:'Gibsons', dist:45, dur:null, cost:'$$$', pl:3,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'adults',
+ tod:['midday','afternoon'], tide:null, indoor:true,
+ note:'Mineral-infused vodka and lavender gin. Distillery tours available.',
+ warn:'1050 Venture Way, Gibsons · 604-220-0550'},
+
+{id:36, cat:'food', icon:'⚓', name:'The Lagoon at Painted Boat',
+ loc:'Madeira Park', dist:40, dur:null, cost:'$$$', pl:3,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['evening'], tide:null, indoor:true, days:[2,3,4,5,6], blues:isBlues,
+ phone:'604-883-2456', website:'https://www.paintedboat.com',
+ note:'Waterfront lagoon dining. Early plates CA$11–20. Complimentary moorage up to 20ft (dock-and-dine).',
+ warn:'Tue–Sat 5–9pm only. Reserve ahead. 12849 Lagoon Rd'},
+
+{id:37, cat:'food', icon:'🇮🇹', name:'La Trattoria Italiana (Ruby Lake)',
+ loc:'Ruby Lake / Pender Harbour', dist:40, dur:null, cost:'$$$', pl:3,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['evening'], tide:null, indoor:true,
+ note:'Father-son Italian since 1993. Lagoon and bird sanctuary views. 2-hour seated dinner.',
+ warn:'Dinner only. Reservation required. Seasonal — confirm open dates. 604-883-2269'},
+
+{id:38, cat:'food', icon:'🍺', name:'Backeddy Resort & Pub',
+ loc:'Egmont', dist:65, dur:null, cost:'$$', pl:2,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'family',
+ tod:['midday','afternoon','evening'], tide:null, indoor:true, days:[3,4,5,6,0],
+ note:'Local and seasonal menu at a marina resort. Best combined with a Skookumchuck day.',
+ warn:'Wed–Sun 12–8pm only. 16660 Backeddy Rd · 604-883-2298'},
+
+{id:39, cat:'food', icon:'🌊', name:'Inlets Restaurant (WC Wilderness Lodge)',
+ loc:'Egmont', dist:65, dur:null, cost:'$$$$', pl:4,
+ weather:['sunny','partly','overcast','rainy','windy'], energy:'relaxed', fam:'adults',
+ tod:['evening'], tide:null, indoor:true,
+ note:'Salmon gravlax, squid ink risotto. Jervis Inlet patio — best view on the coast.',
+ warn:'Reservations required. Seasonal — confirm open dates. 778-280-8610'},
+];
+
+const PR_ENTRIES = [
+{icon:'☕', name:'32 Lakes Café and Bakery',
+ note:'Coffee, croissants, sourdough. Great morning stop. 4707 Marine Ave, Powell River.', cost:'$'},
+{icon:'🌾', name:'Townsite Brewing',
+ note:'Belgian-leaning craft beer. Backyard oasis + brewery museum. Mon–Wed 11–9, Thu–Sat 11–10, Sun 11–8. 5824 Ash Ave.', cost:'$$'},
+{icon:'🛒', name:'Townsite Public Market',
+ note:'Produce, bakery, hops, artisan goods. 5831 Ash Ave.', cost:'$'},
+{icon:'🎳', name:'The Alley by Persephone',
+ note:'Beer + bowling + billiards. Best rainy Powell River stop. 4478 Marine Ave.', cost:'$$'},
+{icon:'🥃', name:'Salish Sea Distillery',
+ note:'Local vodka and gin. Available at select restaurants and stores in Powell River.', cost:'$$'},
+];
+
+// ── Scoring ────────────────────────────────────────────
+const EL = ['relaxed','moderate','active'];
+
+function scoreEntry(e) {
+  if (e.satOnly && !isSat) return -99;
+  if (e.days && !dayOK(e.days)) return -99;
+
+  let p = 0;
+
+  if (S.weather) {
+    if (e.weather.includes(S.weather)) p += 3;
+    else if (S.weather === 'partly' && (e.weather.includes('sunny') || e.weather.includes('overcast'))) p += 1;
+    else p -= 1;
+    if (S.weather === 'rainy' && e.indoor) p += 2;
+    if (S.weather === 'windy' && e.id === 10) p -= 2;
+  }
+
+  if (S.energy) {
+    const d = Math.abs(EL.indexOf(e.energy) - EL.indexOf(S.energy));
+    if (d === 0) p += 2; else if (d === 1) p += 1; else p -= 1;
+  }
+
+  if (S.group) {
+    if (S.group === 'family') {
+      if (e.fam === 'family') p += 2; else if (e.fam === 'adults') p -= 1;
+    } else if (S.group === 'adults') {
+      if (e.fam === 'adults') p += 2; else p += 1;
+    } else {
+      p += 1;
+    }
+  }
+
+  if (S.time && e.tod.includes(S.time)) p += 2;
+
+  // Tide scoring based on PREDICTED tide at arrival time
+  if (S.tide && e.tide) {
+    const travelMinutes = e.dist;
+    const predictedTide = tideClassification(predictTideAtTime(travelMinutes));
+
+    if (e.tide === 'tide-change' && (S.tide === 'low' || S.tide === 'high')) p += 2;
+    else if (e.tide === 'low-best' && predictedTide === 'low') p += 2;
+    else if (e.tide === 'low-best' && predictedTide === 'mid') p += 1;
+    else if (e.tide === S.tide) p += 1;
+  }
+
+  if (e.priceTag && S.group === 'family') p += 1;
+
+  return p;
+}
+
+function reason(e, sc) {
+  if (sc === -99) {
+    if (e.satOnly) return "Not available today — Saturdays only";
+    return "Not open today — check hours before visiting";
+  }
+  const r = [];
+  if (S.weather === 'rainy' && e.indoor)              r.push("Good indoor option on a rainy day");
+  if (S.weather === 'rainy' && e.id === 14)           r.push("This rainforest waterfall walk is even better in the rain");
+  if (S.weather === 'sunny' && e.cat === 'outdoor' && !e.indoor && e.weather.includes('sunny')) r.push("Great in today's sunshine");
+  if (S.weather === 'sunny' && !e.indoor && e.cat === 'food') r.push("Perfect weather for an outdoor patio");
+  if (S.tide === 'low' && e.tide === 'tide-change')   r.push("Low tide → rapids at their most dramatic — perfect timing!");
+  if (S.tide === 'high' && e.tide === 'tide-change')  r.push("High tide slack → safe viewing window for the narrows");
+  if (S.tide === 'low' && e.tide === 'low-best')      r.push("Low tide is perfect for the beach and mandala");
+  if (S.time === 'evening' && e.tod.includes('evening') && e.cat === 'food') r.push("A great dinner option for this evening");
+  if (S.time === 'morning' && e.tod.includes('morning') && e.cat === 'food') r.push("Perfect morning coffee or brunch stop");
+  if (S.time === 'evening' && e.id === 11)            r.push("The Davis Bay seawall at sunset is spectacular");
+  if (e.priceTag)                                     r.unshift("Prices published — the easiest to budget in advance");
+  if (e.blues)                                        r.push("Blues Festival dinner tonight — book now!");
+  if (!r.length && S.group === 'family' && e.fam === 'family') r.push("A great choice for families with kids");
+  if (!r.length && sc >= 7) r.push("Strong match for today's conditions");
+  if (!r.length && sc >= 4) r.push("A solid option for today");
+  if (!r.length)             r.push("Available — not the top pick for these conditions");
+  return r[0];
+}
+
+// ── Render ─────────────────────────────────
+const PRICE_LABELS = ['Free','$','$$','$$$','$$$$'];
+
+function distLabel(d) {
+  if (d <= 2)  return 'On-site';
+  if (d <= 10) return `~${d} min`;
+  return `~${d} min away`;
+}
+
+function arrivalTimeLabel(distMinutes) {
+  const arrival = new Date(NOW.getTime() + distMinutes * 60000);
+  const h = arrival.getHours();
+  const m = arrival.getMinutes();
+  const ampm = h >= 12 ? 'pm' : 'am';
+  const displayH = h % 12 || 12;
+  const displayM = m < 10 ? '0' + m : m;
+  return `Arrive ~${displayH}:${displayM} ${ampm}`;
+}
+
+function getNearbyDining(location) {
+  // Find food venues at the same location, limit to 3
+  return ENTRIES.filter(e => e.cat === 'food' && e.loc === location).slice(0, 3);
+}
+
+function makeCard(e, sc) {
+  const unavail = sc === -99;
+  const catCls = e.cat === 'outdoor' ? 'out' : 'food';
+  const dimCls = unavail ? 'unavail' : sc < 2 ? 'very-dim' : sc < 5 ? 'dim' : '';
+  const pct = unavail ? 0 : Math.min(100, Math.round(sc / 12 * 100));
+
+  let badges = `<span class="badge b-loc">${e.loc}</span>`;
+  badges += `<span class="badge b-dist">📍 ${distLabel(e.dist)}</span>`;
+  badges += e.cat === 'outdoor'
+    ? `<span class="badge b-out">🌿 Outdoors</span>`
+    : `<span class="badge b-food">🍺 Food &amp; Drink</span>`;
+  badges += `<span class="badge b-price">${PRICE_LABELS[e.pl]}</span>`;
+  if (e.priceTag) badges += `<span class="badge b-money">💰 Prices published</span>`;
+  if (e.blues)    badges += `<span class="badge b-blues">🎵 Blues Festival tonight!</span>`;
+  if (e.tide)     badges += `<span class="badge b-tide">🌊 Tide-sensitive</span>`;
+  if (e.satOnly && !isSat)           badges += `<span class="badge b-sat">📅 Saturdays only</span>`;
+  if (e.days && !dayOK(e.days))      badges += `<span class="badge b-closed">Closed today</span>`;
+
+  const metaParts = [];
+  if (e.dur) metaParts.push(`⏱ ${e.dur}`);
+  const meta = metaParts.length ? `<div class="card-meta">${metaParts.join(' &nbsp;·&nbsp; ')}</div>` : '';
+
+  // Tide prediction card for tide-sensitive activities
+  let tideNote = '';
+  if (S.tide && e.tide && !unavail) {
+    const travelMins = e.dist;
+    const predictedLevel = predictTideAtTime(travelMins);
+    const predictedTide = tideClassification(predictedLevel);
+    tideNote = `<div class="card-tide-note">🌊 Predicted tide at arrival: <strong>${predictedTide.toUpperCase()}</strong> (${arrivalTimeLabel(travelMins)})</div>`;
+  }
+
+  // Contact links
+  let contactLinks = '';
+  if (e.website || e.phone || !unavail) {
+    let links = [];
+    if (e.website) {
+      links.push(`<a href="${e.website}" target="_blank" class="contact-link">🌐 Website</a>`);
+    }
+    if (e.phone) {
+      links.push(`<a href="tel:${e.phone.replace(/\D/g, '')}" class="contact-link">☎️ ${e.phone}</a>`);
+    }
+    // Google Maps link for all places
+    const mapsQuery = encodeURIComponent(`${e.name}, ${e.loc}, Sunshine Coast BC`);
+    links.push(`<a href="https://maps.google.com/?q=${mapsQuery}" target="_blank" class="contact-link">📍 Maps</a>`);
+
+    if (links.length > 0) {
+      contactLinks = `<div class="card-contact">${links.join('')}</div>`;
+    }
+  }
+
+  // Nearby dining suggestions (for activities only)
+  let nearbyDining = '';
+  if (e.cat === 'outdoor') {
+    const diningOptions = getNearbyDining(e.loc);
+    if (diningOptions.length > 0) {
+      let diningHTML = '<div class="nearby-dining"><div class="nearby-label">🍽 Nearby Dining</div>';
+      diningHTML += diningOptions.map(d =>
+        `<div class="dining-item">
+          <div class="dining-icon">${d.icon}</div>
+          <div class="dining-info">
+            <div class="dining-name">${d.name}</div>
+            <div class="dining-note">${PRICE_LABELS[d.pl]}</div>
+          </div>
+        </div>`
+      ).join('');
+      diningHTML += '</div>';
+      nearbyDining = diningHTML;
+    }
+  }
+
+  const rsn = reason(e, sc);
+  const rsnCls = sc === -99 ? 'card-reason warn-reason' : 'card-reason';
+
+  return `
+<div class="card ${catCls} ${dimCls}">
+  <div class="card-score-bar"><div class="card-score-fill" style="width:${pct}%"></div></div>
+  <div class="card-body">
+    <div class="card-top">
+      <div class="card-icon-wrap ${catCls}">${e.icon}</div>
+      <div class="card-info">
+        <div class="card-name">${e.name}</div>
+        <div class="badges">${badges}</div>
+      </div>
+    </div>
+    ${meta}
+    <div class="${rsnCls}">${rsn}</div>
+    ${tideNote}
+    ${e.note ? `<div class="card-note">${e.note}</div>` : ''}
+    ${e.warn ? `<div class="card-warn">⚠️ <span>${e.warn}</span></div>` : ''}
+    ${contactLinks}
+    ${nearbyDining}
+  </div>
+</div>`;
+}
+
+function updateFilterCount() {
+  const filterCount = Object.values(S).filter(v => v !== null).length;
+  const countEl = document.getElementById('filter-count');
+  const btnEl = document.getElementById('search-btn');
+
+  if (filterCount === 0) {
+    countEl.textContent = '';
+    btnEl.textContent = 'Show Results';
+    btnEl.disabled = false;
+  } else {
+    countEl.textContent = `${filterCount} filter${filterCount !== 1 ? 's' : ''} selected`;
+    btnEl.textContent = 'Show Results';
+    btnEl.disabled = false;
+  }
+}
+
+function render() {
+  const any = Object.values(S).some(v => v !== null);
+  const visible = ENTRIES.filter(e => activeTab === 'all' || e.cat === activeTab);
+  const scored  = visible.map(e => ({ e, sc: scoreEntry(e) }));
+
+  let html = '';
+
+  if (!any) {
+    html = `<div class="welcome">
+      <div class="welcome-icon">🌿</div>
+      <div class="welcome-title">What's the vibe today?</div>
+      <div class="welcome-sub">Select your weather, energy, and who's going above — we'll rank everything from closest to farthest for today's conditions.</div>
+    </div>`;
+    const byDist = [...scored].sort((a, b) => a.e.dist - b.e.dist);
+    html += `<div class="results-hint">${visible.length} activities &amp; dining options nearby</div>`;
+    html += byDist.map(({ e, sc }) => makeCard(e, sc === -99 ? -99 : 5)).join('');
+  } else {
+    const avail   = scored.filter(x => x.sc > -99).sort((a, b) => b.sc - a.sc);
+    const unavail = scored.filter(x => x.sc === -99);
+    const top = avail.filter(x => x.sc >= 6);
+    const mid = avail.filter(x => x.sc >= 3 && x.sc < 6);
+    const low = avail.filter(x => x.sc < 3);
+
+    if (top.length)    { html += `<div class="sec-hdr">✨ Top picks for today</div>`;      html += top.map(x => makeCard(x.e, x.sc)).join(''); }
+    if (mid.length)    { html += `<div class="sec-hdr">👍 Also worth considering</div>`;   html += mid.map(x => makeCard(x.e, x.sc)).join(''); }
+    if (low.length)    { html += `<div class="sec-hdr">📋 Other options</div>`;            html += low.map(x => makeCard(x.e, x.sc)).join(''); }
+    if (unavail.length){ html += `<div class="sec-hdr">🔒 Not available today</div>`;      html += unavail.map(x => makeCard(x.e, x.sc)).join(''); }
+  }
+
+  document.getElementById('results').innerHTML = html;
+  renderPR();
+}
+
+function renderPR() {
+  const body = document.getElementById('pr-body');
+  let html = `<div class="pr-note">🚢 Powell River requires the Earls Cove–Saltery Bay ferry — best treated as a separate overnight or multi-day extension rather than a same-day trip from Halfmoon Bay.</div>`;
+  html += PR_ENTRIES.map(e => `
+<div class="card food">
+  <div class="card-body">
+    <div class="card-top">
+      <div class="card-icon-wrap food">${e.icon}</div>
+      <div class="card-info">
+        <div class="card-name">${e.name}</div>
+        <div class="badges">
+          <span class="badge b-loc">Powell River</span>
+          <span class="badge b-dist">🚢 Ferry + ~2.5 h drive</span>
+          <span class="badge b-price">${e.cost}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-note">${e.note}</div>
+  </div>
+</div>`).join('');
+  body.innerHTML = html;
+}
+
+// ── Vibe Selection ─────────────────────────────────────
+function setVibe(selectedVibe) {
+  vibe = selectedVibe;
+  document.getElementById('vibe-modal').classList.add('hidden');
+  document.body.className = `vibe-${vibe}`;
+
+  // Set initial tab based on vibe
+  if (vibe === 'adventure') {
+    activeTab = 'outdoor';
+  } else if (vibe === 'hungry') {
+    activeTab = 'food';
+  } else {
+    activeTab = 'all';
+  }
+
+  // Update tab UI
+  ['all','outdoor','food'].forEach(t =>
+    document.getElementById(`tab-${t}`).classList.toggle('on', t === activeTab));
+}
+
+// ── Interactions ───────────────────────────────────────
+function pick(grp, val) {
+  S[grp] = S[grp] === val ? null : val;
+  document.querySelectorAll(`[data-g="${grp}"]`).forEach(p =>
+    p.classList.toggle('on', p.dataset.v === S[grp]));
+  updateFilterCount();
+}
+
+function executeSearch() {
+  filterMinimized = true;
+  document.getElementById('selectors').classList.add('minimized');
+  render();
+}
+
+function toggleFilters() {
+  filterMinimized = !filterMinimized;
+  document.getElementById('selectors').classList.toggle('minimized', filterMinimized);
+}
+
+function setTab(tab) {
+  activeTab = tab;
+  ['all','outdoor','food'].forEach(t =>
+    document.getElementById(`tab-${t}`).classList.toggle('on', t === tab));
+  render();
+}
+
+function togglePR() {
+  document.getElementById('pr-toggle').classList.toggle('open');
+  document.getElementById('pr-body').classList.toggle('open');
+}
+
+// Initial render with welcome state
+render();
+updateFilterCount();
+</script>
+</body>
+</html>
